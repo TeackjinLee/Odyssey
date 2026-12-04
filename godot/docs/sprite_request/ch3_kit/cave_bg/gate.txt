@@ -1,0 +1,9 @@
+Use your built-in image generation tool to create ONE image and save it as a PNG with a TRANSPARENT background. Reply only with the saved file path.
+
+Create a 2-cell PROP SPRITE SHEET of a wooden SHEEP-PEN GATE for ODYSSEY, a dark 2D isometric pixel-art RPG.
+ATTACHED IMAGE 1 (layout.png) and IMAGE 2 (exterior_style.png) show the art style. ATTACHED IMAGE 4 (gate_gap.png) is a 2x close-up of the pen in the game background: the magenta line marks the empty gateway between two existing fence posts (the posts stay in the background — do NOT draw posts). The gate must match that fence exactly: same warm brown planks, dark outlines, iron rivets, pixel size.
+
+CANVAS: 1024x512, fully TRANSPARENT background, two 512x512 cells side by side, no grid lines, no text.
+Cell 1 — GATE CLOSED: one flat gate panel that fills the gateway. Its bottom edge runs from the LOWER-LEFT to the UPPER-RIGHT exactly along the magenta line direction (rising about 40 degrees: 113 px across, 95 px up in game pixels). Two thick horizontal rails parallel to that bottom edge plus one diagonal brace and two short vertical slats, about 150 px long and 70 px tall in GAME pixels — draw it at 2x (about 300 px long, 140 px tall) and leave it at 2x. Light rope hinges on the right end.
+Cell 2 — GATE OPEN: the SAME panel swung open on its right-end hinge so it now runs from the hinge toward the UPPER-LEFT, rising about 28 degrees (300 px across, 160 px up ratio), same 2x size.
+Both: the hinge end (right end of the bottom edge) at the same spot in its cell — 380 px from the left, 400 px from the top. Soft dark contact shadow only under the bottom rail. No posts, no fence, no ground, no background.

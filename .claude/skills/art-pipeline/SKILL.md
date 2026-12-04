@@ -21,6 +21,8 @@ python3 tools/motion_request.py <기본 시트> <인물.txt> <출력> <동작들
 python3 tools/split_rows.py <받은 그림> <동작> E,SE,S .  # 여러 방향 한 장 → 방향별 파일 (다른 캐릭터·옷: SPRITE_CHAR=<이름>)
 python3 tools/pack_strip.py . <동작> <열> <줄>          # 방향별 → 8방향 한 장 (SPRITE_CHAR·SPRITE_SRC_H, sprite_request/ch1_kit/README.md)
 python3 tools/gen_storm.py .                            # 받은 바다 무늬·폭풍 이펙트 → assets/env/sea_*·assets/fx/storm_* (요청 묶음 storm_requests/)
+python3 tools/install_cave_bg.py                        # 3장 동굴 안 Codex 배경·소품·불꽃·먼지 → assets/env/cave/cave_bg*·assets/fx/rock_dust (요청 ch3_kit/cave_bg/)
+python3 tools/install_exterior.py                       # 3장 동굴 밖 배경에서 배를 오려 냄 → assets/env/cave/exterior*·exterior_ship (요청 ch3_kit/exterior/)
 python3 tools/gen_ship.py . odysseus_galley --hull && python3 tools/gen_ship_crew.py .   # 갤리선 선체 16방향·돛 천·배 위 사람 시트 (ch2_kit/README.md)
 python3 tools/gen_animal.py . chicken                    # 받은 동물 원본 → assets/sprites/animal_<종류>.* (요청 묶음 animal_kit/)
 python3 tools/gen_food.py .                             # 받은 음식 그림 → assets/sprites/food_icons.* (food_source.gd가 씀)

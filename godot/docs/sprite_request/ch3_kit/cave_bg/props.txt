@@ -1,0 +1,13 @@
+Use your built-in image generation tool to create ONE image and save it as a PNG with a TRANSPARENT background. Reply only with the saved file path.
+
+Create a PROP SPRITE SHEET for ODYSSEY, a dark 2D isometric pixel-art RPG, for the cave of the Cyclops Polyphemus. Match the attached cave background reference (layout.png) and outside level (exterior_style.png) exactly: same pixel-art finish, thick dark outlines, cool blue-grey stone, warm wood, 2:1 isometric view from above (floor tile = 64x32 px diamond, human = 60 px tall).
+
+CANVAS: 1536x1024, fully TRANSPARENT background, a 3 x 2 grid of 512x512 cells (no grid lines drawn). One object per cell, centred, standing on the cell's lower middle, fully inside its cell, with a soft dark contact shadow under it. No text, no labels, no other objects.
+Row 1:
+1. A huge round grey cave BOULDER, slightly cracked, about 200 px wide and 190 px tall (it seals the cave entrance).
+2. A long OLIVE-WOOD STAKE lying on the ground, diagonal along the isometric floor axis (lower-left to upper-right), about 260 px long, bark-covered trunk with one end sharpened to a point, COLD (plain wood).
+3. The SAME olive stake, same pose and size, but the sharpened tip is RED-HOT: glowing orange-yellow tip with embers and a thin wisp of smoke.
+Row 2:
+4. The giant's huge wooden CLUB lying on the ground along the same diagonal, about 200 px long, knotty olive root with a thick head.
+5. A large clay WINE AMPHORA, dark red-brown with a painted grape-vine motif, wooden stopper, about 80 px tall.
+6. The SAME amphora with the stopper removed and a little dark wine splashed at the rim.

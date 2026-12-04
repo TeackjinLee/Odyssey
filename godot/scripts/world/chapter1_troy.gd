@@ -1,7 +1,8 @@
 class_name Chapter1Troy
 extends IsoLevel
 ## CHAPTER 1 — 트로이의 목마.
-## 밤, 불타는 트로이. 오디세우스가 혼자 목마에서 내려(부하는 목마 안에 대기) 세 갈래 길 —
+## 밤, 불타는 트로이. 시작하면 목마 옆구리 문에서 밧줄이 내려오고 오디세우스와 부하들이 차례로 타고 내려온다(_play_descent).
+## 부하는 목마 그늘에 숨어 기다리고, 오디세우스 혼자 세 갈래 길 —
 ## 횃불이 늘어선 대로, 어두운 서쪽 뒷골목, 불타는 구역을 지나 시장으로 이어지는 동쪽 길 — 중 하나로 성문 앞 북쪽 가로까지 몰래 간다.
 ## 가로 끝의 꺼진 횃불에 불을 붙여 시논에게 신호를 보내면 부하들이 합류하고,
 ## 성문 경비대(수비대장) 처치 → 권양기로 성문 개방 → 아카이아 증원군과 성문 거점 사수.
@@ -46,8 +47,13 @@ const WINCH_STAND := Vector2(20.5, 6.6)
 ## 거점 점령 속도(초당 %): 싸우는 동안 / 알아챈 적이 없을 때(파 사이에 오래 서 있지 않게)
 const CAPTURE_RATE := 1.9
 const CAPTURE_CALM := 3.2
-## 오디세우스가 사다리로 내려와 서는 자리(목마 동쪽 옆)
-const START_CELL := Vector2(13.8, 43.2)
+## 오디세우스가 밧줄로 내려와 서는 자리(목마 동쪽 옆)
+const START_CELL := Vector2(14.7, 42.9)
+## 밧줄: 목마 발 밑(그림 기준점)에서 본 옆구리 문 자리와 밧줄이 땅에 닿는 자리(화면 좌표, 그 바로 아래)
+const ROPE_TOP := Vector2(55, -40)
+const ROPE_FOOT := Vector2(55, 46)
+## 목마에서 내려온 부하가 숨어 기다리는 자리(목마 남쪽 그늘). 신호를 보내면 사라지고 오디세우스 곁에 나타난다
+const HIDE_CELLS := [Vector2(12.4, 43.7), Vector2(11.3, 43.6), Vector2(10.2, 43.5)]
 ## 연습 보초 자리: 졸고 있는 보초(조용히 처치 연습) · 횃불 빛 안의 보초(활 연습)와 그 옆 횃불
 const DRILL_SNEAK := Vector2(21.5, 44.5)
 const DRILL_BOW := Vector2(29.5, 45.5)
@@ -115,6 +121,13 @@ var drill_torch: Dictionary = {}
 var _drill_swapped := false
 var _sneak_card: Array = []
 var _start_pos := Vector2.ZERO
+## 밧줄 내려오기: 밧줄 선, 땅에 닿는 자리(월드), 목마 그늘에 숨은 부하(Npc), 연출 중인지 · 건너뛰었는지
+var _rope: Line2D
+var _rope_foot := Vector2.ZERO
+var _hidden_crew: Array = []
+var _descending := false
+var _descent_skip := false
+var _descent_tweens: Array = []
 ## 아카이아 대군: 남은 병사, 다음 병사까지 남은 시간, 들어온 병사 수
 var _army_left := 0
 var _army_timer := 0.0
@@ -226,9 +239,21 @@ func build() -> void:
 		add_prop("lion", c, true, false)
 	for c in [Vector2i(27, 4), Vector2i(33, 4)]:
 		add_prop("cypress", c, true, false)
-	# 목마 광장: 서쪽 성벽 가까이 목마, 옆구리에 기댄 사다리(오디세우스가 내려온 곳)
-	add_prop("horse", HORSE_CELL)
-	add_prop("ladder", HORSE_CELL + Vector2i(4, 0), false, false)
+	# 목마 광장: 서쪽 성벽 가까이 목마, 옆구리 문에서 늘어뜨린 밧줄(오디세우스와 부하들이 타고 내려온다)
+	var horse := add_prop("horse", HORSE_CELL)
+	_rope_foot = horse.position + ROPE_FOOT
+	# 밧줄: 짙은 테두리 + 밝은 심(밝은 돌바닥 위에서도 보이게). 발 밑 기준이라 목마보다 앞에 그려진다
+	_rope = Line2D.new()
+	_rope.position = _rope_foot
+	_rope.width = 3.0
+	_rope.default_color = Color(0.16, 0.1, 0.06)
+	var core := Line2D.new()
+	core.width = 1.0
+	core.default_color = Color(0.78, 0.62, 0.4)
+	_rope.add_child(core)
+	_rope.set_meta("core", core)
+	_set_rope(ROPE_TOP.y - ROPE_FOOT.y)
+	world.add_child(_rope)
 	for c in [Vector2i(15, 40), Vector2i(26, 40), Vector2i(15, 46), Vector2i(26, 46)]:
 		add_prop("column", c)
 	add_light(Iso.grid_to_world(Vector2(HORSE_CELL) + Vector2(2, 2)), Color(0.55, 0.65, 1.0), 0.5, 2.5, false)
@@ -307,7 +332,7 @@ func build() -> void:
 func start() -> void:
 	zone_pos = Iso.grid_to_world(ZONE_CELL)
 	player = Player.new()
-	player.position = Iso.grid_to_world(START_CELL)
+	player.position = _rope_foot
 	world.add_child(player)
 	player.face(_gdir(Vector2(1, 0)))
 	_start_pos = player.position
@@ -385,7 +410,8 @@ func start() -> void:
 	winch_point.position = Iso.grid_to_world(Vector2(20.5, 5.5)) + Vector2(0, 10)
 	world.add_child(winch_point)
 	_place_food()
-	_set_step(0)
+	# 체크포인트·--start가 단계를 정한 뒤(같은 프레임)에 내려오기를 할지 정한다
+	_begin_descent.call_deferred()
 
 
 # ── 음식(docs/NUTRITION.md): 좌판·항아리·나무 채집, 닭·염소 사냥, 부두 낚시터 ───────
@@ -444,6 +470,164 @@ func _spawn_crew(at: Vector2) -> void:
 		c.position = at + Vector2(-20 + i * 20, 18)
 		world.add_child(c)
 		squad.add_member(c)
+
+
+# ── 시작: 목마에서 밧줄로 내려오기 ─────────────────────────
+## 옆구리 문에서 밧줄이 풀려 내려오고, 오디세우스 → 부하들 순서로 타고 내려온다. 부하들은 목마 그늘로 숨는다.
+## 체크포인트·--start로 이미 단계가 정해졌거나 --at·쇼케이스로 오디세우스를 옮겼으면 연출 없이 바로 그 상태로 둔다.
+## 연출 중 E·Space·공격을 누르면 건너뛴다.
+func _begin_descent() -> void:
+	if step >= 0:
+		if step <= 1:
+			_hide_crew_now()
+		if player.position.distance_to(_rope_foot) < 1.0:
+			player.position = Iso.grid_to_world(START_CELL)
+		return
+	if player.position.distance_to(_rope_foot) > 1.0:
+		_hide_crew_now()
+		_start_pos = player.position
+		_set_step(0)
+		return
+	_play_descent()
+
+
+func _play_descent() -> void:
+	_descending = true
+	Game.cutscene = true
+	sinon.talk.enabled = false
+	var top := ROPE_TOP - ROPE_FOOT
+	# 밧줄이 문에서 풀려 땅까지 내려온다
+	_set_rope(top.y)
+	_set_hanging(player, true)
+	await _wait_descent(0.6)
+	Sfx.play("swing", -10.0)
+	_tw().tween_method(_set_rope, top.y, 0.0, 0.45).set_ease(Tween.EASE_IN)
+	await _wait_descent(0.5)
+	# 오디세우스 → 부하들
+	await _slide_down(player, 1.5)
+	player.script_goal = Iso.grid_to_world(START_CELL)
+	var crew := Lines.list("names.crew")
+	for i in crew.size():
+		var n := _make_hidden(crew[i], i)
+		n.position = _rope_foot
+		_set_hanging(n, true)
+		await _wait_descent(0.25)
+		await _slide_down(n, 1.0)
+		_walk_to_hide(n)
+	await _wait_descent(0.6)
+	_end_descent()
+
+
+## 건너뛰거나 끝나면: 모두 제자리로
+func _end_descent() -> void:
+	if not _descending:
+		return
+	_descending = false
+	for t in _descent_tweens:
+		if t.is_valid():
+			t.kill()
+	_descent_tweens.clear()
+	_set_rope(0.0)
+	_set_hanging(player, false)
+	player.script_goal = Vector2.INF
+	player.position = Iso.grid_to_world(START_CELL)
+	player.face(_gdir(Vector2(1, 0)))
+	_hide_crew_now()
+	Game.cutscene = false
+	sinon.talk.enabled = true
+	_start_pos = player.position
+	_set_step(0)
+
+
+## 밧줄 끝을 y(땅 기준 화면 높이, 0이면 땅에 닿음)까지 늘어뜨린다(조금 처져 흔들리는 매듭 하나)
+func _set_rope(end_y: float) -> void:
+	var top := ROPE_TOP - ROPE_FOOT
+	var pts := PackedVector2Array([top, Vector2(top.x + 1.0, lerpf(top.y, end_y, 0.5)), Vector2(top.x, end_y)])
+	_rope.points = pts
+	var core: Line2D = _rope.get_meta("core")
+	core.points = pts
+
+
+## 매달린 모습: 몸을 밧줄 위쪽(문 앞)에 두고 목마 쪽을 본다(그림자는 땅에 옅게)
+func _set_hanging(a: Actor, on: bool) -> void:
+	a.face(_gdir(Vector2(-1, -1)))
+	a.body.position = Vector2(0, ROPE_TOP.y - ROPE_FOOT.y + 44.0) if on else Vector2.ZERO
+	a.body.self_modulate.a = 0.0 if on else 1.0
+	a.shadow.modulate.a = 0.25 if on else 1.0
+	if a.has_method("play"):
+		a.play("idle")
+
+
+## 밧줄을 타고 미끄러져 내려온다(손을 바꿔 잡듯 조금씩 흔들리며)
+func _slide_down(a: Actor, t: float) -> void:
+	if _descent_skip or not is_instance_valid(a):
+		return
+	var tw := _tw()
+	tw.tween_property(a.body, "self_modulate:a", 1.0, 0.2)
+	tw.parallel().tween_property(a.body, "position:y", 0.0, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(a.shadow, "modulate:a", 1.0, t)
+	var sway := _tw().set_loops(int(t / 0.3))
+	sway.tween_property(a.body, "position:x", 1.5, 0.15)
+	sway.tween_property(a.body, "position:x", -1.5, 0.15)
+	await _wait_descent(t)
+	sway.kill()
+	a.body.position = Vector2.ZERO
+	Sfx.at("step", a.global_position, -4.0)
+	Sfx.at("step", a.global_position, -8.0)
+
+
+func _tw() -> Tween:
+	var t := create_tween()
+	_descent_tweens.append(t)
+	return t
+
+
+func _wait_descent(t: float) -> void:
+	while t > 0.0 and not _descent_skip:
+		await get_tree().create_timer(0.05, false).timeout
+		t -= 0.05
+
+
+## 목마 그늘에 숨은 부하(싸우지 않고, 오디세우스가 가까이 오면 그쪽을 본다)
+func _make_hidden(c: Array, i: int) -> Npc:
+	var n := Npc.new()
+	n.setup(Companion.ROLES[c[0]]["sheet"], c[1], func(_b): pass)
+	world.add_child(n)
+	n.talk.enabled = false
+	_hidden_crew.append(n)
+	n.set_meta("hide", Iso.grid_to_world(HIDE_CELLS[i % HIDE_CELLS.size()]))
+	return n
+
+
+func _walk_to_hide(n: Npc) -> void:
+	var goal: Vector2 = n.get_meta("hide")
+	n.fixed_dir = Iso.dir8(goal - n.position)
+	n.fixed_anim = "walk"
+	var tw := _tw()
+	tw.tween_property(n, "position", goal, n.position.distance_to(goal) / 50.0)
+	tw.tween_callback(func():
+		n.fixed_dir = -1
+		n.fixed_anim = "idle")
+
+
+## 연출 없이 바로: 숨은 부하를 그늘 자리에 세운다(이미 있으면 자리만 맞춘다)
+func _hide_crew_now() -> void:
+	var crew := Lines.list("names.crew")
+	for i in crew.size():
+		var n: Npc = _hidden_crew[i] if i < _hidden_crew.size() else _make_hidden(crew[i], i)
+		_set_hanging(n, false)
+		n.fixed_dir = -1
+		n.fixed_anim = "idle"
+		n.position = n.get_meta("hide")
+		n.face(_gdir(Vector2(1, 0)))
+
+
+## 신호를 받으면 숨어 있던 부하는 목마 그늘을 떠난다(오디세우스 곁에 Companion으로 다시 나타난다)
+func _release_hidden() -> void:
+	for n in _hidden_crew:
+		if is_instance_valid(n):
+			n.queue_free()
+	_hidden_crew.clear()
 
 
 # ── 체크포인트 ──────────────────────────────────────
@@ -530,6 +714,7 @@ func skip_to_gate() -> void:
 	sinon.talk.enabled = false
 	for it in signals:
 		it.enabled = false
+	_release_hidden()
 	player.position = Iso.grid_to_world(Vector2(18.5, 13.5))
 	_spawn_crew(player.position)
 	_set_step(2)
@@ -797,6 +982,7 @@ func _send_signal(torch: Sprite2D) -> void:
 	add_light(torch.global_position + Vector2(1, -20), Color(1.0, 0.55, 0.25), 0.6, 0.85)
 	Sfx.play("torch_on", -4.0)
 	Sfx.play("shout", -8.0)
+	_release_hidden()
 	_spawn_crew(player.global_position + Vector2(0, 30))
 	Game.say(Lines.say("crew_arrive"), func(): _set_step(2))
 
@@ -1323,6 +1509,12 @@ func _say_wait(lines: Array) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _descending and not _descent_skip and (event.is_action_pressed("interact") or event.is_action_pressed("dodge") \
+			or event.is_action_pressed("attack")):
+		_descent_skip = true
+		get_viewport().set_input_as_handled()
+		_end_descent()
+		return
 	if not _ending or _skip or (Game.hud and Game.hud.dialogue.size() > 0):
 		return
 	if event.is_action_pressed("interact") or event.is_action_pressed("dodge") or event.is_action_pressed("attack"):

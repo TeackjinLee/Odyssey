@@ -1,0 +1,9 @@
+Use your built-in image generation tool to create ONE image and save it as a PNG with a TRANSPARENT background. Reply only with the saved file path.
+
+Create a ROCK-IMPACT DUST CLOUD ANIMATION SPRITE SHEET for ODYSSEY, a dark 2D isometric pixel-art RPG (see the attached cave reference for style, palette and scale: a man is about 60 px tall there).
+
+CANVAS: 1536x1024, fully TRANSPARENT background, a 4 x 2 grid of 384x512 cells (no grid lines). 8 frames of ONE dust burst, read left-to-right, top row then bottom row, that does NOT loop: a boulder has just smashed onto the stone floor.
+Frame 1: a flat, wide puff bursting outward along the ground with a few rock chips flying. Frames 2-4: the cloud billows outward and upward into a thick rolling cloud about 300 px wide and 220 px tall, with small pebbles and grit arcing out. Frames 5-8: it thins, drifts up and breaks into wispy, shrinking puffs that are almost gone in frame 8.
+Each frame: dust and pebbles ONLY (no boulder, no ground, no shadow), the cloud base centred horizontally and sitting on the same line in every frame (about 60 px above the cell bottom), spreading wider along the ground than up (isometric floor).
+Colours: warm grey-brown stone dust with lighter beige tops and darker grey-violet undersides, matching the cave rock; a few dark grey pebble clusters.
+Style: crisp hand-placed pixel clusters, bold readable rounded puff shapes, hard pixel edges (no blur, no soft glow, no semi-transparent haze painted on the background — the background stays transparent). No text.

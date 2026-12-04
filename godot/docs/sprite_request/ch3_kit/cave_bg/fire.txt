@@ -1,0 +1,8 @@
+Use your built-in image generation tool to create ONE image and save it as a PNG with a TRANSPARENT background. Reply only with the saved file path.
+
+Create a looping FIRE ANIMATION SPRITE SHEET for ODYSSEY, a dark 2D isometric pixel-art RPG: the big hearth fire in the Cyclops' cave (see the attached cave reference for style and scale).
+
+CANVAS: 1536x1024, fully TRANSPARENT background, a 4 x 2 grid of 384x512 cells (no grid lines). 8 frames of ONE roaring campfire flame, read left-to-right, top row then bottom row, that LOOP seamlessly (frame 8 flows back into frame 1).
+Each frame: FLAMES ONLY (no stones, no logs, no ground), bottom-centred in the cell, base about 170 px wide, flames reaching about 230 px tall, the flame base on the same line in every frame (about 40 px above the cell bottom).
+The fire must feel ALIVE and ROARING: tongues of flame leaping, splitting and curling upward differently in every frame, a bright white-yellow core, orange body, deep red tips, a few licks breaking off into small floating flame wisps, and 6-10 tiny bright sparks/embers rising at different heights per frame.
+Style: crisp hand-placed pixel clusters, bold readable shapes, hard pixel edges (no blur, no glow halo painted on the background — the background stays transparent), consistent palette across frames. No text.

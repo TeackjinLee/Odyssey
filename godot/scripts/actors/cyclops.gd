@@ -13,7 +13,9 @@ extends Node2D
 enum Mode { AWAY, WALK, WATCH, CHASE, ATTACK, WAIT_WINE, DRUNK, SLEEP, BLIND, GUARD, INVESTIGATE, RAMPAGE, CHARGE, STUNNED, DRINK, SWIPE, ROAR, WOUND, PUSH }
 
 ## 서 있는 키(화면 px, 오디세우스 약 60의 두 배쯤) — 머리 위 글·눈 높이의 기준
-const HEIGHT := 125.0
+## 그림 크기 배율: 그린 동굴(화덕 지름 270)에 맞춰 키움 — 오디세우스(60)의 약 세 배
+const SIZE := 1.5
+const HEIGHT := 125.0 * SIZE
 const TEXT_Y := -HEIGHT - 22.0
 
 ## 시야: 땅 거리(밝은 곳 기준, 어두우면 DARK_K배), 부채꼴 각도(도), 이만큼(초) 계속 보이면 쫓는다
@@ -37,10 +39,11 @@ const CHARGE_SPEED := 175.0
 const LOSE_TIME := 4.5
 ## 공격: 프레임 6장 6fps, 4번째 장면(0.67초)에 맞음. at = 몸에서 앞쪽 거리, r = 맞는 반지름(땅 거리)
 ## 움켜잡기 두 번 + 내려치기 한 번이면 오디세우스(140)가 쓰러진다
-const SLAM := {"anim": "club_slam", "hit": 0.67, "dur": 1.0, "at": 44.0, "r": 38.0, "dmg": 45.0, "kb": 240.0}
-const GRAB := {"anim": "grab", "hit": 0.67, "dur": 1.0, "at": 54.0, "r": 32.0, "dmg": 58.0, "kb": 300.0}
+## 닿는 거리는 그림 크기(SIZE 1.5)에 맞춰 곤봉 끝·손끝이 땅에 닿는 곳으로(1배 때 44·54 → 64·78), 반지름은 조금만 키운다
+const SLAM := {"anim": "club_slam", "hit": 0.67, "dur": 1.0, "at": 64.0, "r": 44.0, "dmg": 45.0, "kb": 240.0}
+const GRAB := {"anim": "grab", "hit": 0.67, "dur": 1.0, "at": 78.0, "r": 36.0, "dmg": 58.0, "kb": 300.0}
 ## 날뛸 때 돌진 끝 내려치기(예고가 조금 짧다)
-const RAM_SLAM := {"anim": "club_slam", "hit": 0.5, "dur": 0.9, "at": 28.0, "r": 48.0, "dmg": 52.0, "kb": 280.0}
+const RAM_SLAM := {"anim": "club_slam", "hit": 0.5, "dur": 0.9, "at": 40.0, "r": 54.0, "dmg": 52.0, "kb": 280.0}
 const ATTACK_CD := 0.9
 ## 소리 난 곳에서 둘러보는 시간
 const INVESTIGATE_TIME := 3.0
@@ -73,7 +76,7 @@ const LURCH_SPEED := 52.0
 ## 입구 바위 굴리기: 힘줄 때마다(HEAVE_RATE 라디안/초) 울컥울컥 밀고 끈다. 사람은 바위 발밑에서 PUSH_GAP px 떨어져 붙는다
 const PUSH_SPEED := 46.0
 const HEAVE_RATE := 3.4
-const PUSH_GAP := 50.0
+const PUSH_GAP := 105.0
 ## 바위 반지름(굴러갈 때 도는 각도 = 간 거리 / 반지름)
 const ROLL_R := 52.0
 
@@ -174,7 +177,7 @@ func _ready() -> void:
 	eye_light.texture = AssetLibrary.light_texture()
 	eye_light.color = Color(1.0, 0.85, 0.3)
 	eye_light.energy = 0.9
-	eye_light.texture_scale = 0.32
+	eye_light.texture_scale = 0.32 * SIZE
 	add_child(eye_light)
 	_play("idle")
 
@@ -184,7 +187,7 @@ func _sheet(sheet: String) -> AnimatedSprite2D:
 	s.centered = false
 	s.sprite_frames = AssetLibrary.character_frames(sheet)
 	s.offset = -AssetLibrary.character_anchor(sheet)
-	var k := AssetLibrary.character_scale(sheet)
+	var k := AssetLibrary.character_scale(sheet) * SIZE
 	s.scale = Vector2(k, k)
 	rig.add_child(s)
 	return s
@@ -193,7 +196,7 @@ func _sheet(sheet: String) -> AnimatedSprite2D:
 ## 눈 높이(취했을 때 말뚝을 찌를 곳). 잠들면 머리가 왼쪽(누운 그림)
 func eye_pos() -> Vector2:
 	if mode == Mode.SLEEP:
-		return global_position + (Vector2(-60, -53) if sleeper else Vector2(-100, -16))
+		return global_position + ((Vector2(-60, -53) if sleeper else Vector2(-100, -16)) * SIZE)
 	return global_position + Vector2(facing.x * 8.0, -HEIGHT * 0.84)
 
 
@@ -484,6 +487,17 @@ func roar(then: Callable) -> void:
 	_roar_t = 0.9 if _proc else maxf(0.9, _anim_len("roar"))
 	Sfx.at("roar", global_position, 0.0)
 	Game.shake(6.0)
+
+
+## 바위 던지기(동굴 밖): 곤봉 내려치기 동작으로 팔을 휘둘러 던진다 — release초 뒤 thrown, 동작이 끝나면 then
+func hurl(at: Vector2, release: float, thrown: Callable, then: Callable) -> void:
+	mode = Mode.ROAR
+	_goal = Vector2.INF
+	face(at - global_position)
+	_play("club_slam")
+	_roar_t = maxf(release + 0.2, _anim_len("club_slam"))
+	_after_roar = then
+	get_tree().create_timer(release, false).timeout.connect(thrown)
 
 
 func _anim_len(anim: String) -> float:

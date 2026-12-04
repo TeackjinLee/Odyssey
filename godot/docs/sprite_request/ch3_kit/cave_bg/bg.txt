@@ -1,0 +1,23 @@
+Use your built-in image generation tool to create ONE image and save it as a PNG. Reply only with the saved file path.
+
+Create ONE finished GAME BACKGROUND (playable level art, not a concept board) for ODYSSEY, a dark 2D isometric pixel-art action-stealth RPG: the INSIDE of the cave of the Cyclops Polyphemus.
+
+ATTACHED IMAGE 1 (layout.png) is the layout reference: copy its oval cave shape, wall ring, and the placement of every area. But REMOVE everything that is not level art: NO labels, NO numbers, NO legend box, NO red dashed lines, NO red circles, NO yellow sight cone, NO characters, NO people, NO giant, NO sheep, NO animals.
+ATTACHED IMAGE 2 (exterior_style.png) is the already-made outside level: match its exact pixel-art finish, stone colours, outlines and quality.
+ATTACHED IMAGE 3 (hero_style_ref.png) shows the character style and scale only — do not draw him.
+
+FORMAT: landscape 1536x1024. The oval cave fills the canvas, with the thick rock wall ring going around it and pure near-black (#0b0b12) outside the wall ring at the corners.
+CAMERA: orthographic isometric game camera, 2:1 diamond floor projection (a floor tile is a 64x32 px diamond), same angle as the references. No perspective.
+SCALE: a human hero would be about 60 px tall and the giant about 125 px tall. The walkable flagstone floor inside the ring is about 1150 px wide and 600 px tall. Walls in the back are tall (about 150 px), the front (bottom) wall ring is LOW (about 50-70 px) so the floor is fully visible.
+
+LAYOUT (same as image 1):
+- Back wall, top center: the cave ENTRANCE — a wide (about 200 px) arched opening that is OPEN and dark night-blue outside. Do NOT draw the boulder. Just inside the entrance to the right, keep a clear empty flagstone area about 200x120 px (a boulder sprite will be placed there by the game).
+- Two iron wall torch brackets on the back wall on each side of the entrance, and one more on the back-right wall: brackets only with a small charred top, NO flames (animated flames are added by the game).
+- Center of the floor: a large round HEARTH ring of stones (about 200x120 px) filled with glowing red-orange coals and ash, but NO flames above it (an animated fire is added by the game). Warm orange light on the floor around it.
+- Back-left wall: STORAGE — two wooden shelves full of round yellow cheeses, several clay milk jars. Leave a clear empty spot of floor about 70x60 px next to the jars (a wine amphora sprite is added there).
+- Back-right wall: a clear empty strip of floor about 260x80 px along the wall (the olive stake and club sprites are added there).
+- Right side: the giant's BED — a large flat mound of sheepskins and hay, about 260x150 px.
+- Front-left: the SHEEP PEN — a wooden post-and-rail fence enclosing a straw floor area about 380x200 px. On the fence side that faces the cave center (the right side of the pen) leave an EMPTY GATEWAY gap about 70 px wide (a gate sprite is added there). The pen is empty.
+- Cover: only 4 knee-to-waist-high rock clumps on the floor (one between storage and hearth, one right of the hearth, one between hearth and bed lower area, one near the front-right), plus one stalagmite. Three dark shadow alcoves in the wall ring (left wall, back-left near storage, right wall below the bed).
+- Front (bottom center): a narrow rocky floor gap in the low front wall is NOT needed — keep the front wall ring closed.
+LIGHT AND PALETTE: dark cave, cool desaturated blue-grey stone, deep shadows near walls, warm firelight from the hearth covering the middle of the floor, small warm pools under the torch brackets. Crisp hand-placed pixel clusters, strong dark outlines, no blur, no text, no watermark.

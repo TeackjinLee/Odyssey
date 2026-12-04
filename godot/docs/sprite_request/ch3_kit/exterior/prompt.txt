@@ -1,0 +1,18 @@
+Use your built-in image generation tool to create ONE image and save it as a PNG. Reply only with the saved file path.
+
+Create ONE finished GAME BACKGROUND (playable level art, not a concept board) for ODYSSEY, a dark 2D isometric pixel-art action RPG: the coastal approach to the cave of the Cyclops Polyphemus.
+
+ATTACHED IMAGE 1 (layout.png) is the composition reference: copy its route, terrain, mood and palette (ship moored at the lower-left shore -> sandy beach -> one cobbled path climbing between dark cliffs -> big cave mouth with two torches at the upper right). But REMOVE everything that is not level art: NO story panels, NO picture-in-picture, NO frames, NO labels, NO text, NO arrows, NO numbers, NO characters, NO people, NO animals, NO cyclops.
+ATTACHED IMAGE 2 (hero_style_ref.png) shows the game's character pixel style and scale only — do NOT draw him; the background must match this crisp pixel-art finish.
+
+FORMAT: landscape 1536x1024, one continuous scene filling the whole canvas edge to edge (sea and dark cliffs at the borders, no empty margins, no vignette frame).
+CAMERA: orthographic isometric game camera, 2:1 diamond floor projection (a floor tile is a 64x32 px diamond), seen from above like the reference. No perspective, no vanishing point.
+SCALE: a human hero standing on the path would be about 60 px tall. The walkable path is 2 to 3 hero-widths wide (about 110-170 px across), the cave mouth is about 260 px wide and 220 px tall so it feels huge and ominous next to a 60 px hero.
+
+LAYOUT (important for gameplay — the path must be easy to trace):
+- Lower-left: dark teal sea with small white foam at the rocks. An ancient Greek wooden galley with a cream sail moored alongside a short wooden jetty/gangplank. A small sandy landing beach (about 300x180 px) right next to the jetty.
+- From the beach ONE single path of warm sandy-brown cobbles climbs to the upper right in a gentle S-curve, about 1100 px long, with one narrow spot between two boulders. The path surface is flat, bright, clean and evenly lit, with NO rocks, bushes or props standing ON it, so the walkable area reads at a glance.
+- Both sides of the path: tall blue-grey cliff blocks and boulders with thick dark outlines, sparse Mediterranean scrub, two dark cypress trees, dry grass tufts. The cliffs in the lower half drop toward the sea. Everything off the path should clearly look unwalkable (cliff tops, steep rock, sea).
+- Upper right: the path ends at a wide flat landing in front of a massive dark cave mouth cut into a high rock face. The opening is OPEN and nearly pitch black inside (the big round boulder is NOT in the doorway). Two iron torch holders with burning flames on the rock face at each side of the mouth. A few scattered animal bones and sheep tracks on the landing.
+LIGHT AND PALETTE: dusk. Cool desaturated blue-grey stone, dark teal sea, deep navy shadows, warm orange torchlight pooling only around the cave mouth, faint warm light on the path. High contrast at the cave mouth.
+STYLE: crisp hand-placed pixel clusters, strong dark outlines, textured rock, grounded ancient Mediterranean materials, consistent with a 640x360 pixel-art game upscaled 2x. No modern objects, no watermark, no text.
