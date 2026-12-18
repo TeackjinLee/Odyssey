@@ -77,9 +77,6 @@ var rower_cut := 1.0
 var archer_sheet := ""
 var mast_k := 1.0
 var target_ship: Ship = null
-## 폭풍(챕터 2): 파도에 노가 휩쓸려 이보다 빨리 못 간다(칸/초). 돛이 찢어지면 다시 펼 수 없다(레벨이 고침)
-var max_speed := INF
-var sail_torn := false
 var turn_in := 0.0
 var _rudder := 0.0
 
@@ -196,7 +193,7 @@ func target_speed() -> float:
 		t = OAR_SPEED[2]
 	if sail:
 		t += SAIL_SPEED * wind_effect()
-	return clampf(t, -max_speed, max_speed)
+	return t
 
 
 func is_riding_player() -> bool:
@@ -286,10 +283,6 @@ func _read_controls() -> void:
 
 func set_sail(on: bool) -> void:
 	if sail == on:
-		return
-	if on and sail_torn:
-		if is_riding_player() and not Game.autoplay:
-			Game.show_hint("돛이 찢어져 펼 수 없다")
 		return
 	sail = on
 	Sfx.at("swing", global_position, -8.0)
@@ -512,7 +505,7 @@ func _bot(delta: float) -> void:
 		gear = 1
 	else:
 		gear = 2 if row_power > 30.0 else 1
-	set_sail(fwd().dot(Game.level.wind) > 0.3 and dist > 4.0 and not Game.level.get("storm_on"))
+	set_sail(fwd().dot(Game.level.wind) > 0.3 and dist > 4.0)
 	if gear > 0 and absf(speed) < 0.08:
 		_stuck_t += delta
 		if _stuck_t > 2.5:
@@ -718,7 +711,7 @@ func _draw_mast(dw: float, deck: float, flash: Color) -> void:
 	var wood := Color(0.36, 0.24, 0.14) * flash
 	draw_line(base, top, Color(0.22, 0.14, 0.08) * flash, 3.0)
 	draw_line(base, top, wood, 1.5)
-	if sail and not sail_torn:
+	if sail:
 		var drop := Vector2(0, 150.0 * mast_k * _hk)
 		var belly := (_hp(lx + 0.25, 0, 0) - _hp(lx, 0, 0))   # 돛이 뱃머리 쪽으로 부푼다
 		var pts := PackedVector2Array([y0 - half, y0 + half, y0 + half + drop + belly * 0.3, y0 + belly * 0.5 + drop * 1.05, y0 - half + drop + belly * 0.3])
@@ -799,7 +792,7 @@ const WAKE_SPREAD := 1.3
 const WAKE_PUSH := 14.0
 
 
-## 바다 무늬가 흐르는 속도(월드 px/초) — iso_level._update_sea와 같은 방향·빠르기
+## 바다 물결이 흐르는 속도(월드 px/초) — iso_level._update_sea와 같은 방향·빠르기
 func _sea_flow() -> Vector2:
 	var lv = Game.level
 	if lv == null or lv.get("sea_speed") == null:
@@ -808,7 +801,7 @@ func _sea_flow() -> Vector2:
 	var w: Variant = lv.get("wind")
 	if w is Vector2 and w != Vector2.ZERO:
 		dir = (Iso.ex * w.x + Iso.ey * w.y).normalized()
-	return dir * float(lv.sea_speed.x)
+	return dir * float(lv.sea_speed)
 
 
 ## 흘수선 둘레 거품: 선체 둘레 타원을 따라 픽셀 점이 깜박인다. front면 화면 앞쪽 반(선체 위에), 아니면 뒤쪽 반(선체 아래에)

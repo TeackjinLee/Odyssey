@@ -4,14 +4,10 @@ shader_type canvas_item;
 // - 가로로 긴 물결 줄이 천천히 흐르고, 달빛 반짝임이 드문드문 깜박인다
 // - 물이 아닌 칸(해안·부두·성벽)과 닿는 가장자리에 흰 거품, 그 안쪽은 얕은 물빛
 // - 부두(planks) 칸의 앞쪽(화면 아래) 물에는 부두 옆면(나무)과 그림자를 그려 두께를 준다
-// - storm(0~1, 챕터 2 폭풍): 물이 어둡고 빨라지며 물결 줄이 많아지고 흰 파도머리가 인다
-// - 바다 무늬 그림(sea_calm·sea_storm, tools/gen_storm.py)이 있으면 use_tex: 줄무늬 대신 그림을 월드 좌표로 깐다.
-//   잔잔한 무늬는 off_a, 거친 무늬는 off_b만큼 밀어 깐다(레벨이 바람 쪽으로 흘린다).
-//   storm만큼 잔잔한 무늬 → 거친 무늬로 점무늬 섞기(픽셀아트라 반투명 섞기 대신)
 // - soft(챕터 2): 바닥 칸 전부에 이 셰이더를 씌워, 땅·물 경계를 칸 마름모 대신 부드럽게 휜 해안선으로 그린다.
 //   땅 여부를 칸 중심 사이로 이어 매끄럽게 하고(계단 없앰) 소음으로 흔든 뒤, 땅이면 floor_map의 칸 종류 그림을 아틀라스에서 뽑는다.
 //   종류끼리 경계(모래·풀·흙)도 같은 소음으로 휘어 격자가 덜 보인다.
-// - calm: 잔잔한 물은 그림 대신 코드로 — 느린 너울 띠 + 생겼다 사라지는 물비늘 줄(물결 따라 흐름)
+// - 잔잔한 물은 코드로 — 느린 너울 띠 + 생겼다 사라지는 물비늘 줄(off_a만큼 밀어 물결 따라 흐름, 레벨이 바람 쪽으로 흘린다)
 // iso_level.gd가 water_map(물 칸 = 흰색, 부두 = 회색 0.5, 나머지 = 검정)·map_size·origin·ex·ey를 넣는다.
 
 uniform sampler2D water_map : filter_nearest;
@@ -26,12 +22,7 @@ uniform vec4 crest : source_color = vec4(0.38, 0.52, 0.72, 1.0);
 uniform vec4 foam : source_color = vec4(0.78, 0.84, 0.90, 1.0);
 uniform vec4 pier_side : source_color = vec4(0.22, 0.14, 0.09, 1.0);
 uniform vec4 pier_shadow : source_color = vec4(0.04, 0.07, 0.15, 1.0);
-uniform float storm = 0.0;
-uniform bool use_tex = false;
-uniform sampler2D sea_calm_tex : filter_nearest, repeat_enable;
-uniform sampler2D sea_storm_tex : filter_nearest, repeat_enable;
 uniform vec2 off_a = vec2(0.0);
-uniform vec2 off_b = vec2(0.0);
 uniform bool soft = false;
 // 손볼 수치: 물비늘 양(0 없음 ~ 1 많음), 해안선 휨(px), 해안선 들쭉날쭉(0~0.5)
 uniform float glint_amount : hint_range(0.0, 1.0) = 0.5;
@@ -80,11 +71,6 @@ float bayer(vec2 p) {
 	int i = x + y * 4;
 	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 	return (float(m[i]) + 0.5) / 16.0;
-}
-
-vec3 sea_tex(sampler2D tex, vec2 p, vec2 off) {
-	vec2 sz = vec2(textureSize(tex, 0));
-	return texture(tex, fract((p - off) / sz)).rgb;
 }
 
 bool is_water(vec2 cell) {
@@ -159,7 +145,7 @@ vec3 calm_sea(vec2 p, float t) {
 void fragment() {
 	float a = texture(TEXTURE, UV).a;
 	vec2 p = floor(wpos);                      // 픽셀 단위로 끊어 픽셀아트처럼
-	float t = TIME * (1.0 + storm * 1.6);
+	float t = TIME;
 
 	// soft: 휜 위치(wq)에서 땅·물과 칸 종류를 정한다
 	vec2 wq = p;
@@ -220,27 +206,7 @@ void fragment() {
 		}
 	}
 
-	vec3 col;
-	if (use_tex) {
-		col = calm_sea(p, t);
-		if (storm > 0.01) {
-			vec3 sc = sea_tex(sea_storm_tex, p, off_b);
-			float th = mix(bayer(p), noise(p * vec2(0.012, 0.024) + vec2(t * 0.05, 0.0)), 0.7) * 0.94 + 0.03;
-			col = storm > th ? sc : col;
-		}
-	} else {
-		col = calm_sea(p, t);
-		col = mix(col, col * 0.6 + vec3(0.015, 0.02, 0.035), storm * 0.7);
-		if (storm > 0.01) {
-			float wc = noise(p * vec2(0.04, 0.08) + vec2(t * 0.35, -t * 0.18));
-			float roll = sin(p.y * 0.8 - p.x * 0.15 + t * 2.6 + wc * 8.0);
-			if (wc > 0.9 - storm * 0.14 && roll > 0.55) {
-				col = foam.rgb;
-			} else if (wc > 0.86 - storm * 0.14 && roll > 0.75) {
-				col = mix(col, foam.rgb, 0.5);
-			}
-		}
-	}
+	vec3 col = calm_sea(p, t);
 
 	// 해안 거품까지의 거리 d(칸 단위). soft면 땅 값으로, 아니면 이웃 칸으로
 	float d = 9.0;

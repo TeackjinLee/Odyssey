@@ -235,20 +235,6 @@
 | `F-slash` `F-reach` | 베기 궤적·공격 범위 표시 | — | — | ➖ (방향이 자유로워 코드로) |
 | `F-telegraph` `F-vision` | 적 공격 예고·잠입 시야 부채꼴 | — | — | ➖ (코드) |
 
-### 4.5b 챕터 2 폭풍 `F-STORM` `E-SEA`
-
-✅ 받아 넣음(`tools/gen_storm.py`). 목표 장면은 `references/mood/ch2_storm__target.webp`, 원본은 `assets/source/`. 요청 묶음 [sprite_request/storm_requests/](sprite_request/storm_requests/README.md)
-(`python3 tools/storm_request.py .`로 다시 만든다).
-
-| ID | 그림 | 받을 이름 | 상태 |
-|---|---|---|---|
-| `F-STORM-mood` | 목표 장면 — 같은 카메라로 본 폭풍 바다(색·밝기 기준) | `storm_mood.png` | ✅ |
-| `E-SEA-storm` | 거친 바다 이음매 없는 무늬 1024² | `sea_storm.png` | ✅ |
-| `E-SEA-calm` | 잔잔한 밤바다 무늬 1024²(챕터 1·2 평소 바다도 바뀐다) | `sea_calm.png` | ✅ 지금은 안 씀 — 잔잔한 물은 셰이더 코드로 |
-| `E-GND-sand` | 이음매 없는 자갈 해안 무늬 1024²(챕터 2 모래 칸, `env_requests/ch2_sand_tex/`) | `ground_sand_shore.png` → `gen_ground_tex.py` | ✅ |
-| `E-GND-grass`·`E-GND-dirt` | 이음매 없는 마른 풀밭·흙길 무늬(챕터 2, `env_requests/ch2_ground_tex/`) | `ground_grass_dry.png`·`ground_dirt_path.png` → `gen_ground_tex.py` | ✅ |
-| `F-STORM-fx` | 뱃전 파도 6·파도머리 4+4·뱃머리 물보라 4·빗방울 6·번개 3·거품 띠 2·물안개 4·빗줄기 6 | `storm_fx.png` | ✅ |
-
 ### 4.6 UI `U`
 
 | ID | 그림 | 상태 |
@@ -294,7 +280,7 @@
 | `C2-SHIP-galley` | 오디세우스의 갤리선 8방향(돛 폄·접음) | ✅ (1장 끝 배 디자인, 선체만 16방향 + 돛대·돛·노 젓기·노꾼·뱃머리 오디세우스는 코드 — `ship/hull_*.txt`) |
 
 아직 임시: 갤리선은 `ship.gd`의 코드 그림, 이스마로스 집·소품은 챕터 1 그림 그대로, 바다는 챕터 1 물 셰이더,
-로토스나무·섬 꾸밈과 이스마로스 항구 소품은 받은 그림(`tools/gen_env_ch2_props.py`), 묶여 끌려가는 부하는 걷기 그대로. 폭풍은 받은 그림(§4.5b).
+이스마로스 항구 소품은 받은 그림(`tools/gen_env_ch2_props.py`). 로토스 섬·폭풍은 게임에서 지웠다 — 받아 둔 로토스나무·섬 꾸밈·로토파고스·앉은 부하 그림은 지금 쓰지 않는다.
 
 웹 시제품(`docs/legacy-web/SPEC.md`)에서 가져올 연출 아이디어: 폴리페모스의 금빛 외눈 약점과 활 조준선,
 세이렌의 청자색 음파 vs 청동 종의 금빛 공명파.
